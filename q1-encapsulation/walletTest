@@ -1,0 +1,63 @@
+import java.util.Locale;
+
+public class WalletTest {
+    public static void main(String[] args) {
+        System.out.println("=== Creating Wallets ===");
+        MoMoWallet ama = new MoMoWallet("Ama Mensah", "0241234567", "1234");
+        MoMoWallet kwame = new MoMoWallet("Kwame Boateng", "0209876567", "4321");
+        System.out.println("Created: " + ama);
+        System.out.println("Created: " + kwame);
+
+        System.out.println("\n=== Deposits ===");
+        System.out.println("Valid deposit (6000.00 to Ama): " + ama.deposit(6000.0));
+        System.out.println("Invalid deposit (-50.00 to Ama): " + ama.deposit(-50.0));
+        System.out.println("Invalid deposit (0.00 to Ama): " + ama.deposit(0.0));
+
+        System.out.println("\n=== Withdrawals ===");
+        System.out.println("Withdraw with wrong PIN (200.00): " + ama.withdraw(200.0, "9999"));
+        System.out.println("Valid withdrawal (500.00): " + ama.withdraw(500.0, "1234"));
+        // Ama balance is now 5500.00; withdrawnToday is 500.00
+
+        System.out.println("\n=== Transfer ===");
+        System.out.println("Transfer 1500.00 from Ama to Kwame: " + ama.transfer(kwame, 1500.0, "1234"));
+        System.out.println("Reject self-transfer: " + ama.transfer(ama, 100.0, "1234"));
+        System.out.println("Reject null transfer: " + ama.transfer(null, 100.0, "1234"));
+        // Ama balance: 4000.00, withdrawnToday: 2000.00
+        // Kwame balance: 1500.00, withdrawnToday: 0.00
+
+        System.out.println("\n=== Balance & Daily Limit Checks ===");
+        System.out.println("Kwame withdraw > balance (2000.00): " + kwame.withdraw(2000.0, "4321"));
+        // Ama has 4000.00 left, so 4000.00 fits balance, but 2000 + 4000 = 6000 > DAILY_LIMIT (5000)
+        System.out.println("Ama withdraw > daily limit (4000.00): " + ama.withdraw(4000.0, "1234"));
+
+        System.out.println("\n=== PIN Change ===");
+        System.out.println("Change PIN with wrong old PIN: " + ama.changePin("0000", "2468"));
+        System.out.println("Change PIN with invalid new PIN: " + ama.changePin("1234", "12a4"));
+        System.out.println("Valid PIN change (1234 -> 2468): " + ama.changePin("1234", "2468"));
+        System.out.println("Withdraw with new PIN (200.00): " + ama.withdraw(200.0, "2468"));
+
+        System.out.println("\n=== Constructor Validation ===");
+        try {
+            new MoMoWallet("Invalid Phone", "12345", "1111");
+            System.out.println("ERROR: Invalid phone should have thrown");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Caught invalid phone: " + ex.getMessage());
+        }
+
+        try {
+            new MoMoWallet("Invalid PIN", "0241112233", "12");
+            System.out.println("ERROR: Invalid PIN should have thrown");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Caught invalid PIN: " + ex.getMessage());
+        }
+
+        System.out.println("\n=== Final Wallet Summary ===");
+        System.out.println(ama);
+        System.out.printf(Locale.US, "  Owner: %s | Phone: %s | Masked: %s | Txns: %d%n",
+                ama.getOwnerName(), ama.getPhoneNumber(), ama.getMaskedPhone(), ama.getTransactionCount());
+
+        System.out.println(kwame);
+        System.out.printf(Locale.US, "  Owner: %s | Phone: %s | Masked: %s | Txns: %d%n",
+                kwame.getOwnerName(), kwame.getPhoneNumber(), kwame.getMaskedPhone(), kwame.getTransactionCount());
+    }
+}

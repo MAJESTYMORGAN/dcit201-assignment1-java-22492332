@@ -1,0 +1,19 @@
+import java.util.Locale;
+
+public class NotificationTest {
+    public static void main(String[] args) {
+        NotificationService service = new NotificationService();
+
+        String longSms = "A".repeat(200);
+        service.add(new SmsNotification("0241112233", "Exam timetable is out."));
+        service.add(new SmsNotification("0559998877", longSms));
+        service.add(new EmailNotification("student@ug.edu.gh", "Fee deadline reminder."));
+        service.add(new PushNotification("tok_9876543210", "New grade posted."));
+        service.add(new EmailNotification("invalid-email", "Should fail."));
+
+        double totalCost = service.sendAll();
+        System.out.printf(Locale.US, "Total valid cost: GHS %.2f%n", totalCost);
+
+        service.scheduleAll("2026-12-30 09:00");
+    }
+}

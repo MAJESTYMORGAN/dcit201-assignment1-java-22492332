@@ -1,0 +1,21 @@
+import java.util.Locale;
+
+public class PayrollTest {
+    public static void main(String[] args) {
+        Employee[] staff = {
+            new Employee("Akua Mensah", "STF-01", 4500.0),
+            new HourlyEmployee("Kofi Owusu", "STF-02", 30.0, 175.0),
+            new CommissionEmployee("Esi Darko", "STF-03", 2000.0, 15000.0, 0.08),
+            new Intern("Yaw Boateng", "STF-04")
+        };
+
+        for (Employee e : staff) {
+            System.out.println(e);
+            System.out.println("  " + Payroll.describe(e));
+        }
+
+        System.out.printf(Locale.US, "Total Payroll: GHS %.2f%n", Payroll.totalPayroll(staff));
+        System.out.printf(Locale.US, "Bonus (10%%): GHS %.2f%n", Payroll.calculateBonus(staff[0]));
+        System.out.printf(Locale.US, "Bonus (15%%): GHS %.2f%n", Payroll.calculateBonus(staff[0], 15.0));
+    }
+}
